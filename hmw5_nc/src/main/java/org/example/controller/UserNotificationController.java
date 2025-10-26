@@ -1,5 +1,6 @@
 package org.example.controller;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.example.model.UserOperationEvent;
 import org.example.service.EmailService;
 import org.springframework.http.HttpStatus;
@@ -18,7 +19,12 @@ public class UserNotificationController {
 
     @PostMapping("/send-notification")
     @ResponseStatus(HttpStatus.OK)
+    @CircuitBreaker(name = "emailServiceCB", fallbackMethod = "fallbackSendNotification")
     public void sendManualNotification(@RequestBody UserOperationEvent event) {
         emailService.sendNotificationEmail(event);
+    }
+
+    public void fallbackSendNotification(UserOperationEvent event, Throwable t) {
+        System.out.println("Error sending notification: " + t.getMessage());
     }
 }
